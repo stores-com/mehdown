@@ -371,6 +371,30 @@ test('commands', { concurrency: true }, async (t) => {
             assert(!html.includes('using the following'));
             assert(!html.includes('Usage: /roll'));
         });
+
+        t.test('/roll 100d20', async () => {
+            const html = await render('/roll 100d20');
+            assert(html.includes('You rolled a'));
+            assert(!html.includes('You can roll up to 100 dice'));
+        });
+
+        t.test('/roll 101d20', async () => {
+            const html = await render('/roll 101d20');
+            assert(html.includes('You can roll up to 100 dice at a time.'));
+            assert(!html.includes('You rolled a'));
+        });
+
+        t.test('/roll 2d20+2147483648d1', async () => {
+            const html = await render('/roll 2d20+2147483648d1');
+            assert(html.includes('You can roll up to 100 dice at a time.'));
+            assert(!html.includes('You rolled a'));
+        });
+
+        t.test('/roll with more than 50 characters', async () => {
+            const html = await render(`/roll d1${'+d1+1'.repeat(100)}!`);
+            assert(html.includes('Invalid options'));
+            assert(!html.includes('You rolled a'));
+        });
     });
 
     t.test('/rot13', { concurrency: true }, async (t) => {
